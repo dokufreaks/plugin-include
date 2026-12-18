@@ -359,26 +359,22 @@ class action_plugin_include extends ActionPlugin
 
     public function rewriteInclude($match, $pos, $state, $plugin, helper_plugin_move_handler $handler)
     {
-        $syntax = substr($match, 2, -2); // strip markup
-        $replacers = explode('|', $syntax);
-        $syntax = array_shift($replacers);
-        [$syntax, $flags] = array_pad(explode('&', $syntax, 2), 2, "");
-
-        // break the pattern up into its parts
-        [$mode, $page, $sect] = array_pad(preg_split('/>|#/u', $syntax, 3), 3, "");
+        // Only the page id changes; the rest stays exactly as it was written. Left alone: namespace and tag
+        // includes, which name no page, an empty id (the page itself), an id with a macro (@USER@, ...) and
+        // an include that is not closed.
+        $pattern = '/^\{\{(page|section)>([^#&|>{}@\r\n]+)((?:[#&|>](?:(?!\{\{|\}\})[^\r\n])*)?\}\})$/uD';
+        if (!preg_match($pattern, $match, $m)) {
+            return $match;
+        }
+        [, $mode, $page, $rest] = $m;
 
         $newpage = $handler->resolveMoves($page, 'page');
         $newpage = $handler->relativeLink($page, $newpage, 'page');
 
-        if ($newpage == $page) {
+        if ($newpage === $page) {
             return $match;
-        } else {
-            $result = '{{' . $mode . '>' . $newpage;
-            if ($sect) $result .= '#' . $sect;
-            if ($flags) $result .= '&' . $flags;
-            if ($replacers) $result .= '|' . $replacers;
-            $result .= '}}';
-            return $result;
         }
+
+        return '{{' . $mode . '>' . $newpage . $rest;
     }
 }
