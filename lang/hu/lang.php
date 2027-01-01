@@ -5,5 +5,6 @@
  * 
  * @author Norbert Csík <norbert.csik@gmail.com>
  * @author DelD <deldadam@gmail.com>
+ * @author Szíjártó Levente Pál <szijartoleventepal@gmail.com>
  */
-$lang['readmore']              = 'Tovább...';
+$lang['readmore']              = 'Továbbiak…';
